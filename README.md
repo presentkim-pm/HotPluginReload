@@ -14,9 +14,9 @@
   <img src="https://raw.githubusercontent.com/presentkim-pm/HotPluginReload/main/assets/icon.png" alt="Logo" width="80" height="80">
   <h3>HotPluginReload</h3>
   <p align="center">
-    An plugin that automatically server shutdown the server when the plugins file is changed!
+    A plugin that automatically shuts down the server when the plugin files change!
 
-[View in Poggit][poggit-ci-url] · [Report a bug][issues-url] · [Request a feature][issues-url]
+[Contact to me][author-discord] · [Report a bug][issues-url] · [Request a feature][issues-url]
 
   </p>
 </div>
@@ -24,67 +24,52 @@
 
 <!-- ABOUT THE PROJECT -->
 
-## About The Project
+### Overview
 
-Didn't it bother you to turn off the server every time you change the plugin codes?
-At the very least, it was too much of a bother for me.
+- **What it does**
+  - Watches the server's `plugins` directory and automatically shuts the server down when a plugin file is created,
+    modified or deleted.
+  - Players are transferred back to the server's address on shutdown, so they reconnect as soon as the server is up again
+    (use it with a restart loop such as a start script).
+- **Why it exists**
+  - It's a bother to turn off the server every time you change the plugin code. Just use this plugin and the server
+    restarts itself when the plugin file changes.
 
-Just use this plugin to automatically shutdown the server when the plugin file changes!  
-It also supports reconnecting for players!
+---
 
-##
+### Installation & Requirements
 
------
+- **Server**
+  - [axolotl-pm/PocketMine-MP](https://github.com/axolotl-pm/PocketMine-MP) `5.51` or higher (`plugin.yml` `api: [5.51.0]`),
+    which uses BedrockProtocol 64 (Bedrock `1.26.60`).
+  - PHP `8.4` or higher.
+- **Installation**
+  - Download `HotPluginReload.phar` from [GitHub Releases][releases-url] and place it into your server's `plugins` directory.
+  - Restart the server; the plugin will load automatically according to `plugin.yml`.
+- **Old versions**
+  - The version for the original [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) `5.x` (PHP 8.x) is kept on
+    the [`legacy/pmmp-5.44`](https://github.com/presentkim-pm/HotPluginReload/tree/legacy/pmmp-5.44) branch.
+- **Development**
+  - `composer install` then `composer test` runs the PHPUnit tests.
 
-## Target software:
+---
 
-This plugin officially only works with [`Pocketmine-MP`](https://github.com/pmmp/PocketMine-MP/).
+### Notes
 
-##
+- Hidden files (starting with `.`) and backup files (ending with `~`) are ignored.
+- The files are compared by their SHA-256 hash every `0.5` seconds, so only real content changes trigger a shutdown.
+- The plugin only shuts the server down; to start it again, run the server in a loop (for example a start script that
+  restarts the process after it exits).
 
------
+---
 
-## Downloads
+### License
 
-### Download from [Github Releases][releases-url]
-
-[![Github Downloads][release-badge]][releases-url]
-
-###
-
-### Download from [Poggit Releases][poggit-release-url]
-
-[![Poggit Downloads][poggit-downloads-badge]][poggit-release-url]
-
-##
-
------
-
-## Installation
-
-1) Download plugin `.phar` releases
-2) Move downloaded `.phar` file to server's **/plugins/** folder
-3) Restart the server
-
-##
-
------
-
-## License
-
-Distributed under the **LGPL 3.0**. See [LICENSE][license-url] for more information
-
-##
+Distributed under the **LGPL 3.0**. See [LICENSE][license-url] for more information.
 
 -----
 
 [author-discord]: https://discordapp.com/users/345772340279508993
-
-[poggit-ci-badge]: https://poggit.pmmp.io/ci.shield/presentkim-pm/HotPluginReload/HotPluginReload?style=for-the-badge
-
-[poggit-version-badge]: https://poggit.pmmp.io/shield.api/HotPluginReload?style=for-the-badge
-
-[poggit-downloads-badge]: https://poggit.pmmp.io/shield.dl.total/HotPluginReload?style=for-the-badge
 
 [version-badge]: https://img.shields.io/github/v/release/presentkim-pm/HotPluginReload?display_name=tag&style=for-the-badge&label=VERSION
 
@@ -93,10 +78,6 @@ Distributed under the **LGPL 3.0**. See [LICENSE][license-url] for more informat
 [stars-badge]: https://img.shields.io/github/stars/presentkim-pm/HotPluginReload.svg?style=for-the-badge
 
 [license-badge]: https://img.shields.io/github/license/presentkim-pm/HotPluginReload.svg?style=for-the-badge
-
-[poggit-ci-url]: https://poggit.pmmp.io/ci/presentkim-pm/HotPluginReload/HotPluginReload
-
-[poggit-release-url]: https://poggit.pmmp.io/p/HotPluginReload
 
 [stars-url]: https://github.com/presentkim-pm/HotPluginReload/stargazers
 
@@ -107,5 +88,3 @@ Distributed under the **LGPL 3.0**. See [LICENSE][license-url] for more informat
 [license-url]: https://github.com/presentkim-pm/HotPluginReload/blob/main/LICENSE
 
 [project-icon]: https://raw.githubusercontent.com/presentkim-pm/HotPluginReload/main/assets/icon.png
-
-[project-preview]: https://raw.githubusercontent.com/presentkim-pm/HotPluginReload/main/assets/preview.gif
