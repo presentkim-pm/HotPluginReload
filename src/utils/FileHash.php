@@ -30,7 +30,6 @@ use Symfony\Component\Filesystem\Path;
 
 use function file_exists;
 use function hash_file;
-use function in_array;
 use function is_dir;
 use function is_file;
 use function scandir;
@@ -47,25 +46,32 @@ final class FileHash{
         if(!file_exists($filePath) || !is_file($filePath)){
             return "";
         }
-        try{
-            return hash_file("sha256", $filePath);
-        }catch(\Throwable){
-            return "";
-        }
+        // The file may be removed or locked while it is being replaced, hash_file() returns false (with a warning) then
+        return @hash_file("sha256", $filePath) ?: "";
     }
 
+    /**
+     * Returns the hashes of all the files in the directory (recursively) by the full path.
+     * Hidden files (starting with ".") and backup files (ending with "~") are skipped.
+     *
+     * @param array<string, string> $result
+     *
+     * @return array<string, string>
+     */
     public static function dir(string $dir, array $result = []) : array{
-        if(!file_exists($dir) || !is_dir($dir)){
-            return [];
+        if(!is_dir($dir)){
+            return $result;
         }
 
-        foreach(scandir($dir) as $innerPath){
+        $innerPaths = @scandir($dir);
+        if($innerPaths === false){
+            return $result; // The directory was removed or is not readable
+        }
+
+        foreach($innerPaths as $innerPath){
             if(
-                in_array($innerPath, [".", ".."])
-                || //skip dot inodes
-                str_starts_with($innerPath, ".")
-                || //skip hidden files
-                str_ends_with($innerPath, "~")  //skip backup files
+                str_starts_with($innerPath, ".") // skip dot inodes and hidden files
+                || str_ends_with($innerPath, "~") // skip backup files
             ){
                 continue;
             }

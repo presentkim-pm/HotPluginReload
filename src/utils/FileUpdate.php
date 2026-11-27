@@ -30,4 +30,15 @@ enum FileUpdate{
     case MODIFIED;
     case DELETED;
     case CREATED;
+
+    /**
+     * Returns a one-line description of this update for the given file, e.g. "+ created: /path/to/file"
+     */
+    public function describe(string $pathname) : string{
+        return match($this){
+            self::CREATED => "+ created: $pathname",
+            self::MODIFIED => "= modified: $pathname",
+            self::DELETED => "- deleted: $pathname",
+        };
+    }
 }

@@ -37,15 +37,18 @@ const LOCALHOST = "127.0.0.1";
 
 final class Main extends PluginBase{
 
-
     private DirectoryWatchThread $thread;
 
-    private int $notifierId;
+    private int $notifierId = -1;
 
     protected function onEnable() : void{
         $server = $this->getServer();
 
         $sleeperHandlerEntry = $server->getTickSleeper()->addNotifier(function() use ($server) : void{
+            if(!isset($this->thread)){
+                return; // Already handled
+            }
+
             $updatedFiles = igbinary_unserialize($this->thread->getSerializedFiles());
 
             $this->thread->shutdown();
@@ -59,22 +62,13 @@ final class Main extends PluginBase{
              * @var FileUpdate $update   file update type
              */
             foreach($updatedFiles as $pathname => $update){
-                switch($update){
-                    case FileUpdate::CREATED:
-                        $logger->debug("+ created: $pathname");
-                        break;
-                    case FileUpdate::MODIFIED:
-                        $logger->debug("= modified: $pathname");
-                        break;
-                    case FileUpdate::DELETED:
-                        $logger->debug("- deleted: $pathname");
-                        break;
-                }
+                $logger->debug($update->describe($pathname));
             }
             $server->shutdown();
 
             //reconnect players to server
-            $ip = Internet::getIP();
+            // Internet::getIP() returns false when the external IP could not be resolved, so fall back to localhost
+            $ip = Internet::getIP() ?: LOCALHOST;
             $port = $server->getPort();
             foreach($server->getOnlinePlayers() as $player){
                 $player->transfer(

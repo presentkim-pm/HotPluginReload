@@ -42,8 +42,8 @@ final class DirectoryWatchThread extends Thread{
     private bool $isRunning = true;
 
     public function __construct(
-        private string $path,
-        private SleeperHandlerEntry $sleeperHandlerEntry,
+        private readonly string $path,
+        private readonly SleeperHandlerEntry $sleeperHandlerEntry,
     ){}
 
     protected function onRun() : void{
