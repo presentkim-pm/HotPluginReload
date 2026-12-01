@@ -29,9 +29,6 @@ namespace kim\present\hpr;
 use kim\present\hpr\thread\DirectoryWatchThread;
 use kim\present\hpr\utils\FileUpdate;
 use pocketmine\plugin\PluginBase;
-use pocketmine\utils\Internet;
-
-const LOCALHOST = "127.0.0.1";
 
 final class Main extends PluginBase{
 
@@ -48,6 +45,9 @@ final class Main extends PluginBase{
 
     protected function onEnable() : void{
         $server = $this->getServer();
+        if($server->getPluginManager()->getPlugin("AutoRejoin") === null){
+            $this->getLogger()->notice("Install AutoRejoin to bring the players back after the server restarts");
+        }
 
         $sleeperHandlerEntry = $server->getTickSleeper()->addNotifier(function() use ($server) : void{
             if(!isset($this->thread)){
@@ -70,17 +70,7 @@ final class Main extends PluginBase{
                 $logger->debug($update->describe($pathname));
             }
             $server->shutdown();
-
-            //reconnect players to server
-            // Internet::getIP() returns false when the external IP could not be resolved, so fall back to localhost
-            $ip = Internet::getIP() ?: LOCALHOST;
-            $port = $server->getPort();
-            foreach($server->getOnlinePlayers() as $player){
-                $player->transfer(
-                    address: $player->getNetworkSession()->getIp() === LOCALHOST ? LOCALHOST : $ip,
-                    port: $port
-                );
-            }
+            // AutoRejoin transfers the players back while the server shuts down
         });
 
         $this->notifierId = $sleeperHandlerEntry->getNotifierId();

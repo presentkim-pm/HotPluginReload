@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+### ⚠️ Breaking changes
+- Players are no longer transferred by this plugin. Install
+  [AutoRejoin](https://github.com/presentkim-pm/AutoRejoin) `2.1.0` or higher, which transfers them while the server
+  shuts down and lets you set the address for servers behind a domain or a proxy. A notice is logged when it is not
+  installed.
+
 ### ✨ Features
 - `config.yml` with `check-interval` (default `1.0` seconds, was a fixed `0.5`) and `quiet-period` (default `3.0`
   seconds).
