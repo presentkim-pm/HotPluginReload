@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### 🐛 Fixes
+- The server could restart in the middle of an upload, as soon as the first part of the file was written. It now
+  restarts only after the files stay unchanged for the quiet period (3 seconds by default), and a change that is
+  reverted within that time does not restart it.
+- Disabling the plugin waited for the current check to finish; the watching thread now wakes up as soon as it is shut
+  down.
+
 ### 🔄 Changes
 - Only the files whose size or modification time changed are hashed again, instead of hashing every file in the
   plugins directory on every check.

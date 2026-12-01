@@ -38,28 +38,57 @@ final class DirectoryWatchThread extends Thread{
     public function __construct(
         private readonly string $path,
         private readonly SleeperHandlerEntry $sleeperHandlerEntry,
+        /** Seconds between two checks of the directory */
+        private readonly float $checkInterval = 1.0,
+        /** Seconds the files must stay unchanged after a change before the server is notified */
+        private readonly float $quietPeriod = 3.0
     ){}
 
     protected function onRun() : void{
         $originHashes = FileHash::dir($this->path);
-
-        while($this->isRunning){
-            $currentHashes = FileHash::dir($this->path, $originHashes);
-            $updatedFiles = FileHash::diff($originHashes, $currentHashes);
-            if(count($updatedFiles) > 0){
-                $this->serializedFiles = igbinary_serialize($updatedFiles);
-
-                $notifier = $this->sleeperHandlerEntry->createNotifier();
-                $notifier->wakeupSleeper();
-                break;
+        $lastHashes = $originHashes;
+        $lastChangedAt = null;
+        while($this->sleep($this->checkInterval)){
+            $currentHashes = FileHash::dir($this->path, $lastHashes);
+            if(count(FileHash::diff($lastHashes, $currentHashes)) > 0){
+                // A file is still being written (an upload or a build), wait until it settles
+                $lastChangedAt = microtime(true);
             }
-            time_sleep_until(microtime(true) + 0.5);
+            $lastHashes = $currentHashes;
+            if($lastChangedAt === null || microtime(true) - $lastChangedAt < $this->quietPeriod){
+                continue;
+            }
+
+            $updatedFiles = FileHash::diff($originHashes, $currentHashes);
+            if(count($updatedFiles) === 0){
+                $lastChangedAt = null; // The changes were reverted
+                continue;
+            }
+
+            $this->serializedFiles = igbinary_serialize($updatedFiles);
+            $this->sleeperHandlerEntry->createNotifier()->wakeupSleeper();
+            break;
         }
+    }
+
+    /**
+     * Waits for the given seconds or until the thread is shut down
+     *
+     * @return bool whether the thread is still running
+     */
+    private function sleep(float $seconds) : bool{
+        return $this->synchronized(function() use ($seconds) : bool{
+            if($this->isRunning){
+                $this->wait((int) ($seconds * 1_000_000));
+            }
+            return $this->isRunning;
+        });
     }
 
     public function shutdown() : void{
         $this->synchronized(function() : void{
             $this->isRunning = false;
+            $this->notify();
         });
     }
 
