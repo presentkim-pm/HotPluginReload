@@ -29,8 +29,8 @@
 - **What it does**
   - Watches the server's `plugins` directory and automatically shuts the server down when a plugin file is created,
     modified or deleted.
-  - Players are transferred back to the server's address on shutdown, so they reconnect as soon as the server is up again
-    (use it with a restart loop such as a start script).
+  - Install [AutoRejoin](https://github.com/presentkim-pm/AutoRejoin) together to transfer the players back on shutdown,
+    so they reconnect as soon as the server is up again (use it with a restart loop such as a start script).
 - **Why it exists**
   - It's a bother to turn off the server every time you change the plugin code. Just use this plugin and the server
     restarts itself when the plugin file changes.
@@ -57,9 +57,25 @@
 ### Notes
 
 - Hidden files (starting with `.`) and backup files (ending with `~`) are ignored.
-- The files are compared by their SHA-256 hash every `0.5` seconds, so only real content changes trigger a shutdown.
+- Only the files whose size or modification time changed are hashed again (SHA-256), so only real content changes
+  count, and a large plugins directory stays cheap to watch.
+- After a change, the server restarts only once the files stay unchanged for `quiet-period` seconds, so it does not
+  restart in the middle of an upload or a build. A change reverted within that time does not restart it.
 - The plugin only shuts the server down; to start it again, run the server in a loop (for example a start script that
   restarts the process after it exits).
+
+---
+
+### Configuration
+
+`plugin_data/HotPluginReload/config.yml`
+
+```yaml
+# [float: seconds] How often the plugins directory is checked for changes.
+check-interval: 1.0
+# [float: seconds] How long the files must stay unchanged after a change before the server restarts.
+quiet-period: 3.0
+```
 
 ---
 
