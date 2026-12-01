@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### ✨ Features
+- `config.yml` with `check-interval` (default `1.0` seconds, was a fixed `0.5`) and `quiet-period` (default `3.0`
+  seconds).
+
 ### 🐛 Fixes
 - The server could restart in the middle of an upload, as soon as the first part of the file was written. It now
   restarts only after the files stay unchanged for the quiet period (3 seconds by default), and a change that is

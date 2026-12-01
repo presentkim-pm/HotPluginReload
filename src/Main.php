@@ -39,6 +39,13 @@ final class Main extends PluginBase{
 
     private int $notifierId = -1;
 
+    private PluginConfig $pluginConfig;
+
+    protected function onLoad() : void{
+        $this->saveDefaultConfig();
+        $this->pluginConfig = PluginConfig::fromConfig($this->getConfig());
+    }
+
     protected function onEnable() : void{
         $server = $this->getServer();
 
@@ -77,7 +84,12 @@ final class Main extends PluginBase{
         });
 
         $this->notifierId = $sleeperHandlerEntry->getNotifierId();
-        $this->thread = new DirectoryWatchThread($server->getPluginPath(), $sleeperHandlerEntry);
+        $this->thread = new DirectoryWatchThread(
+            path: $server->getPluginPath(),
+            sleeperHandlerEntry: $sleeperHandlerEntry,
+            checkInterval: $this->pluginConfig->checkInterval,
+            quietPeriod: $this->pluginConfig->quietPeriod
+        );
         $this->thread->start();
     }
 

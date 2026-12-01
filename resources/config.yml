@@ -1,0 +1,6 @@
+# [float: seconds] How often the plugins directory is checked for changes.
+check-interval: 1.0
+
+# [float: seconds] How long the files must stay unchanged after a change before the server restarts.
+# Keeps the server from restarting while a plugin is still being uploaded or built.
+quiet-period: 3.0
