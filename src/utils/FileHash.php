@@ -43,14 +43,16 @@ final class FileHash{
     }
 
     /**
-     * Returns the hashes of all the files in the directory (recursively) by the full path.
+     * Returns the states of all the files in the directory (recursively) by the full path.
      * Hidden files (starting with ".") and backup files (ending with "~") are skipped.
+     * Only the files whose size or modification time differs from the previous scan are hashed again.
      *
-     * @param array<string, string> $result
+     * @param array<string, FileState> $previous the result of the previous scan
+     * @param array<string, FileState> $result
      *
-     * @return array<string, string>
+     * @return array<string, FileState>
      */
-    public static function dir(string $dir, array $result = []) : array{
+    public static function dir(string $dir, array $previous = [], array $result = []) : array{
         if(!is_dir($dir)){
             return $result;
         }
@@ -70,11 +72,46 @@ final class FileHash{
 
             $fullPath = Path::join($dir, $innerPath);
             if(is_file($fullPath)){
-                $result[$fullPath] = self::file($fullPath);
+                clearstatcache(false, $fullPath);
+                $size = @filesize($fullPath);
+                $modifiedTime = @filemtime($fullPath);
+                if($size === false || $modifiedTime === false){
+                    continue; // The file was removed while scanning
+                }
+
+                $state = $previous[$fullPath] ?? null;
+                $result[$fullPath] = $state !== null && $state->isSameStat($size, $modifiedTime)
+                    ? $state
+                    : new FileState($size, $modifiedTime, self::file($fullPath));
             }else{
-                $result = self::dir($fullPath, $result);
+                $result = self::dir($fullPath, $previous, $result);
             }
         }
         return $result;
+    }
+
+    /**
+     * Returns the files whose content differs between two scans
+     *
+     * @param array<string, FileState> $before
+     * @param array<string, FileState> $after
+     *
+     * @return array<string, FileUpdate>
+     */
+    public static function diff(array $before, array $after) : array{
+        $updates = [];
+        foreach($before as $pathname => $state){
+            if(!isset($after[$pathname])){
+                $updates[$pathname] = FileUpdate::DELETED;
+            }elseif($after[$pathname]->hash !== $state->hash){
+                $updates[$pathname] = FileUpdate::MODIFIED;
+            }
+        }
+        foreach($after as $pathname => $_){
+            if(!isset($before[$pathname])){
+                $updates[$pathname] = FileUpdate::CREATED;
+            }
+        }
+        return $updates;
     }
 }

@@ -1,5 +1,11 @@
 # Changelog
 
+## Unreleased
+
+### 🔄 Changes
+- Only the files whose size or modification time changed are hashed again, instead of hashing every file in the
+  plugins directory on every check.
+
 ## 2.0.0 (2026-11-27)
 
 The Poggit plugin version for the original [pmmp/PocketMine-MP](https://github.com/pmmp/PocketMine-MP) 5.x is kept on the

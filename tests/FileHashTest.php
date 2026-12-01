@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace kim\present\hpr\tests;
 
 use kim\present\hpr\utils\FileHash;
+use kim\present\hpr\utils\FileState;
 use kim\present\hpr\utils\FileUpdate;
 use PHPUnit\Framework\TestCase;
 
@@ -46,7 +47,7 @@ final class FileHashTest extends TestCase{
         file_put_contents($this->dir . '/a.phar~', 'backup');
         file_put_contents($this->dir . '/sub/.hidden', 'h');
 
-        $hashes = FileHash::dir($this->dir);
+        $hashes = array_map(static fn(FileState $state) : string => $state->hash, FileHash::dir($this->dir));
         ksort($hashes);
         self::assertSame([
             $this->dir . '/a.phar' => hash('sha256', 'a'),
@@ -57,8 +58,19 @@ final class FileHashTest extends TestCase{
     public function testDirDetectsChanges() : void{
         file_put_contents($this->dir . '/a.phar', 'a');
         $before = FileHash::dir($this->dir);
+        file_put_contents($this->dir . '/b.phar', 'b');
         file_put_contents($this->dir . '/a.phar', 'changed');
-        self::assertNotSame($before, FileHash::dir($this->dir));
+        touch($this->dir . '/a.phar', time() + 10);
+        self::assertSame([
+            $this->dir . '/a.phar' => FileUpdate::MODIFIED,
+            $this->dir . '/b.phar' => FileUpdate::CREATED,
+        ], FileHash::diff($before, FileHash::dir($this->dir, $before)));
+    }
+
+    public function testDirReusesTheHashOfUnchangedFiles() : void{
+        file_put_contents($this->dir . '/a.phar', 'a');
+        $before = FileHash::dir($this->dir);
+        self::assertSame($before[$this->dir . '/a.phar'], FileHash::dir($this->dir, $before)[$this->dir . '/a.phar']);
     }
 
     public function testFileUpdateDescription() : void{

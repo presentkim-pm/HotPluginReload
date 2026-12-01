@@ -27,7 +27,6 @@ declare(strict_types=1);
 namespace kim\present\hpr\thread;
 
 use kim\present\hpr\utils\FileHash;
-use kim\present\hpr\utils\FileUpdate;
 use pocketmine\snooze\SleeperHandlerEntry;
 use pocketmine\thread\Thread;
 
@@ -44,24 +43,9 @@ final class DirectoryWatchThread extends Thread{
     protected function onRun() : void{
         $originHashes = FileHash::dir($this->path);
 
-        /** @var array<string, FileUpdate> $updatedFiles */
-        $updatedFiles = [];
         while($this->isRunning){
-            $currentHashes = FileHash::dir($this->path);
-            // Check if a file has been deleted or modified
-            foreach($originHashes as $pathname => $hash){
-                if(!isset($currentHashes[$pathname])){
-                    $updatedFiles[$pathname] = FileUpdate::DELETED;
-                }elseif($currentHashes[$pathname] !== $hash){
-                    $updatedFiles[$pathname] = FileUpdate::MODIFIED;
-                }
-            }
-            // Check if a new file has been created
-            foreach($currentHashes as $pathname => $time){
-                if(!isset($originHashes[$pathname])){
-                    $updatedFiles[$pathname] = FileUpdate::CREATED;
-                }
-            }
+            $currentHashes = FileHash::dir($this->path, $originHashes);
+            $updatedFiles = FileHash::diff($originHashes, $currentHashes);
             if(count($updatedFiles) > 0){
                 $this->serializedFiles = igbinary_serialize($updatedFiles);
 
