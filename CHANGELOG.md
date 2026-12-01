@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 3.0.0 (2026-12-01)
 
 ### ⚠️ Breaking changes
 - Players are no longer transferred by this plugin. Install

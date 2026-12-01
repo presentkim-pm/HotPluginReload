@@ -2,7 +2,7 @@
 name: HotPluginReload
 main: kim\present\hpr\Main
 src-namespace-prefix: kim\present\hpr
-version: 2.0.0
+version: 3.0.0
 api: [ 5.51.0 ]
 author: PresentKim
 description: Automatically shuts down the server when the plugin files are changed.
