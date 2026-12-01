@@ -31,11 +31,6 @@ use kim\present\hpr\utils\FileUpdate;
 use pocketmine\snooze\SleeperHandlerEntry;
 use pocketmine\thread\Thread;
 
-use function count;
-use function igbinary_serialize;
-use function microtime;
-use function time_sleep_until;
-
 final class DirectoryWatchThread extends Thread{
 
     private string $serializedFiles = "";

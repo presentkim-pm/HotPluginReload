@@ -28,14 +28,6 @@ namespace kim\present\hpr\utils;
 
 use Symfony\Component\Filesystem\Path;
 
-use function file_exists;
-use function hash_file;
-use function is_dir;
-use function is_file;
-use function scandir;
-use function str_ends_with;
-use function str_starts_with;
-
 final class FileHash{
 
     private function __construct(){

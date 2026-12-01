@@ -31,8 +31,6 @@ use kim\present\hpr\utils\FileUpdate;
 use pocketmine\plugin\PluginBase;
 use pocketmine\utils\Internet;
 
-use function igbinary_unserialize;
-
 const LOCALHOST = "127.0.0.1";
 
 final class Main extends PluginBase{
